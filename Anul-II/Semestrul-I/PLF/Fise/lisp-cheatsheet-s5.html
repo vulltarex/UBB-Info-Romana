@@ -1,0 +1,229 @@
+<title>LISP Cheat Sheet S5</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+/* Layout: o coloană de referință, cuprins în chips sus, tabele care devin carduri pe telefon */
+:root{--bg:#f6f8fb;--surface:#fff;--fg:#17202b;--muted:#5d6b7c;--line:#d6dfea;--accent:#1f4e79;--code-bg:#eaf0f7;--warn:#8a4b00;
+--sans:"Inter",system-ui,-apple-system,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--display:"Space Grotesk","Inter",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--surface:#161d27;--fg:#e4eaf2;--muted:#93a1b3;--line:#2a3544;--accent:#8cb8e6;--code-bg:#1d2733;--warn:#f0b26b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141b;--surface:#161d27;--fg:#e4eaf2;--muted:#93a1b3;--line:#2a3544;--accent:#8cb8e6;--code-bg:#1d2733;--warn:#f0b26b;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--sans);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+main{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{font:600 1.8rem/1.2 var(--display);color:var(--accent);margin:0;text-wrap:balance}
+h2{font:600 1.25rem/1.3 var(--display);color:var(--accent);margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;scroll-margin-top:16px}
+h2 small,.src{font:400 .8rem var(--sans);color:var(--muted)}
+h3{font:600 .95rem var(--sans);margin:14px 0 6px}
+nav ol{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+nav a{display:inline-block;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);text-decoration:none;font-size:.85rem}
+nav a:hover,nav a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+nav a span{color:var(--muted);font-variant-numeric:tabular-nums;margin-right:4px}
+code{font:400 .86em var(--mono);background:var(--code-bg);padding:1px 5px;border-radius:4px;white-space:pre-wrap;word-break:break-word}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line)}
+th{text-align:left;font:600 .75rem var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:7px 10px;border-bottom:1px solid var(--line)}
+td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:top;min-width:0}
+td.syn code,td.res code{color:var(--accent);font-weight:600}
+.note{color:var(--warn);font-size:.9rem;margin:8px 0 0}
+pre{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;font:400 .85rem/1.55 var(--mono)}
+ul.trap{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.top{font-size:.8rem;color:var(--muted);text-decoration:none;margin-left:auto}
+.top:hover{color:var(--accent)}
+@media (max-width:640px){
+ table.rows thead{display:none}
+ table.rows,table.rows tbody,table.rows tr,table.rows td{display:block;width:auto}
+ table.rows tr{border-top:1px solid var(--line);padding:8px 10px}
+ table.rows td{border:0;padding:2px 0}
+ table.rows td[data-l]::before{content:attr(data-l);display:block;font:600 .68rem var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+ table.rows td:empty{display:none}
+}
+</style>
+<main>
+<header id="cuprins">
+<h1>LISP: cheat sheet pentru Seminarul 5</h1>
+<p class="src">Surse: Curs 7, Curs 8, Seminar 5 (PLF). Toate exemplele sunt verificate în CLisp.</p>
+<nav aria-label="Cuprins"><ol>
+<li><a href="#prolog"><span>0</span>Din Prolog în LISP</a></li>
+<li><a href="#repl"><span>1</span>Lucrul în CLisp</a></li>
+<li><a href="#eval"><span>2</span>Evaluare și QUOTE</a></li>
+<li><a href="#atomi"><span>3</span>Atomi, liste, NIL și T</a></li>
+<li><a href="#cons"><span>4</span>Celula CONS. Perechi cu punct</a></li>
+<li><a href="#acces"><span>5</span>Acces: CAR, CDR, CxxR</a></li>
+<li><a href="#constr"><span>6</span>Construcție: CONS, LIST, APPEND, LENGTH</a></li>
+<li><a href="#pred"><span>7</span>Predicate</a></li>
+<li><a href="#arit"><span>8</span>Aritmetice și relaționale</a></li>
+<li><a href="#logic"><span>9</span>Logice: NOT, AND, OR</a></li>
+<li><a href="#cond"><span>10</span>COND (ramificare)</a></li>
+<li><a href="#defun"><span>11</span>DEFUN (definirea funcțiilor)</a></li>
+<li><a href="#model"><span>12</span>Model matematic → cod</a></li>
+<li><a href="#scheme"><span>13</span>Scheme recursive</a></li>
+<li><a href="#complex"><span>14</span>Complexitate</a></li>
+<li><a href="#capcane"><span>15</span>Capcane</a></li>
+</ol></nav></header>
+<section><h2 id="prolog">0. Din Prolog în LISP <small>(C7 p1-4)</small><a class="top" href="#cuprins">↑ cuprins</a></h2>
+<div class="tbl"><table class="rows"><thead><tr><th>În Prolog</th><th>În LISP</th></tr></thead><tbody>
+<tr><td data-l="Prolog">predicat cu parametru de ieșire</td><td data-l="LISP">funcție care ÎNTOARCE rezultatul</td></tr>
+<tr><td data-l="Prolog">modele de flux (i, o)</td><td data-l="LISP">nu există: parametrii sunt doar intrare</td></tr>
+<tr><td data-l="Prolog">nedeterminism, backtracking</td><td data-l="LISP">nu există: un singur rezultat</td></tr>
+<tr><td data-l="Prolog">clauze separate + !</td><td data-l="LISP">clauze în COND; prima adevărată câștigă</td></tr>
+<tr><td data-l="Prolog"><code>[H|T]</code></td><td data-l="LISP"><code>(car l), (cdr l)</code></td></tr>
+<tr><td data-l="Prolog"><code>[]</code></td><td data-l="LISP"><code>nil, testat cu (null l)</code></td></tr>
+<tr><td data-l="Prolog"><code>[H|R] ca rezultat</code></td><td data-l="LISP"><code>(cons h r)</code></td></tr>
+<tr><td data-l="Prolog"><code>X is A + B</code></td><td data-l="LISP"><code>(+ a b) direct</code></td></tr>
+</tbody></table></div></section>
+<section><h2 id="repl">1. Lucrul în CLisp <small>(C7 p9)</small><a class="top" href="#cuprins">↑ cuprins</a></h2>
+<div class="tbl"><table class="rows"><thead><tr><th>Sintaxă</th><th>Ce face</th><th>Exemplu</th><th>Rezultat</th></tr></thead><tbody>
+<tr><td class="syn" data-l="Sintaxă"><code>clisp</code></td><td data-l="Ce face">pornește REPL-ul (în terminal)</td><td data-l="Exemplu"><code>clisp</code></td><td class="res" data-l="Rezultat"><code>[1]&gt;</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(load &quot;f.lsp&quot;)</code></td><td data-l="Ce face">încarcă funcțiile din fișier</td><td data-l="Exemplu"><code>(load &quot;ex.lsp&quot;)</code></td><td class="res" data-l="Rezultat"><code>T</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>:a</code></td><td data-l="Ce face">ieși din Break după o eroare</td><td data-l="Exemplu"><code>Break 1 [2]&gt; :a</code></td><td class="res" data-l="Rezultat"><code>[1]&gt;</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(exit)</code></td><td data-l="Ce face">închide CLisp</td><td data-l="Exemplu"><code>(exit)</code></td><td class="res" data-l="Rezultat"></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>; text</code></td><td data-l="Ce face">comentariu până la capătul rândului</td><td data-l="Exemplu"><code>; n = 0 -&gt; nil</code></td><td class="res" data-l="Rezultat"></td></tr>
+</tbody></table></div>
+</section>
+<section><h2 id="eval">2. Evaluare și QUOTE <small>(C7 p7, S5 p1)</small><a class="top" href="#cuprins">↑ cuprins</a></h2>
+<div class="tbl"><table class="rows"><thead><tr><th>Sintaxă</th><th>Ce face</th><th>Exemplu</th><th>Rezultat</th></tr></thead><tbody>
+<tr><td class="syn" data-l="Sintaxă"><code>număr</code></td><td data-l="Ce face">se evaluează la el însuși</td><td data-l="Exemplu"><code>5</code></td><td class="res" data-l="Rezultat"><code>5</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(f a1 ... an)</code></td><td data-l="Ce face">apel: primul element = funcția, restul = argumente (evaluate întâi)</td><td data-l="Exemplu"><code>(+ 1 (* 2 3))</code></td><td class="res" data-l="Rezultat"><code>7</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>&#x27;x  =  (quote x)</code></td><td data-l="Ce face">NU evaluează: x rămâne dată</td><td data-l="Exemplu"><code>&#x27;(+ 1 2)</code></td><td class="res" data-l="Rezultat"><code>(+ 1 2)</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>&#x27;simbol</code></td><td data-l="Ce face">simbolul ca dată (CLisp afișează cu majuscule)</td><td data-l="Exemplu"><code>&#x27;abc</code></td><td class="res" data-l="Rezultat"><code>ABC</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>listă fără &#x27;</code></td><td data-l="Ce face">primul element e luat drept funcție</td><td data-l="Exemplu"><code>(1 2 3)</code></td><td class="res" data-l="Rezultat"><code>EROARE</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>simbol fără &#x27;</code></td><td data-l="Ce face">se caută valoarea lui</td><td data-l="Exemplu"><code>abc</code></td><td class="res" data-l="Rezultat"><code>EROARE</code></td></tr>
+</tbody></table></div>
+</section>
+<section><h2 id="atomi">3. Atomi, liste, NIL și T <small>(C7 p6, C8 p2-3)</small><a class="top" href="#cuprins">↑ cuprins</a></h2>
+<div class="tbl"><table class="rows"><thead><tr><th>Sintaxă</th><th>Ce face</th><th>Exemplu</th><th>Rezultat</th></tr></thead><tbody>
+<tr><td class="syn" data-l="Sintaxă"><code>atom</code></td><td data-l="Ce face">număr, simbol sau string</td><td data-l="Exemplu"><code>3</code> <code>a</code> <code>&quot;abc&quot;</code></td><td class="res" data-l="Rezultat"></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(e1 e2 ...)</code></td><td data-l="Ce face">listă; poate conține subliste (neliniară) și tipuri amestecate</td><td data-l="Exemplu"><code>&#x27;(1 a (2 b))</code></td><td class="res" data-l="Rezultat"><code>(1 A (2 B))</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>nil  =  ()</code></td><td data-l="Ce face">lista vidă ȘI valoarea fals</td><td data-l="Exemplu"><code>&#x27;()</code></td><td class="res" data-l="Rezultat"><code>NIL</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>t</code></td><td data-l="Ce face">adevărat</td><td data-l="Exemplu"><code>t</code></td><td class="res" data-l="Rezultat"><code>T</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(())</code></td><td data-l="Ce face">listă cu UN element: NIL</td><td data-l="Exemplu"><code>&#x27;(())</code></td><td class="res" data-l="Rezultat"><code>(NIL)</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>adevărat</code></td><td data-l="Ce face">orice valoare diferită de NIL, inclusiv 0</td><td data-l="Exemplu"><code>(not 0)</code></td><td class="res" data-l="Rezultat"><code>NIL</code></td></tr>
+</tbody></table></div>
+</section>
+<section><h2 id="cons">4. Celula CONS. Perechi cu punct <small>(C7 p4-6)</small><a class="top" href="#cuprins">↑ cuprins</a></h2>
+<div class="tbl"><table class="rows"><thead><tr><th>Sintaxă</th><th>Ce face</th><th>Exemplu</th><th>Rezultat</th></tr></thead><tbody>
+<tr><td class="syn" data-l="Sintaxă"><code>(a . b)</code></td><td data-l="Ce face">o celulă: car = a, cdr = b</td><td data-l="Exemplu"><code>&#x27;(a . b)</code></td><td class="res" data-l="Rezultat"><code>(A . B)</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(a b c)</code></td><td data-l="Ce face">lanț de celule terminat în NIL</td><td data-l="Exemplu"><code>&#x27;(a . (b . (c . nil)))</code></td><td class="res" data-l="Rezultat"><code>(A B C)</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>capăt ≠ NIL</code></td><td data-l="Ce face">listă „cu punct”</td><td data-l="Exemplu"><code>&#x27;(a . (b . c))</code></td><td class="res" data-l="Rezultat"><code>(A B . C)</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>a.b</code></td><td data-l="Ce face">fără spații = UN singur simbol</td><td data-l="Exemplu"><code>&#x27;a.b</code></td><td class="res" data-l="Rezultat"><code>A.B</code></td></tr>
+</tbody></table></div>
+</section>
+<section><h2 id="acces">5. Acces: CAR, CDR, CxxR <small>(C7 p8-9)</small><a class="top" href="#cuprins">↑ cuprins</a></h2>
+<div class="tbl"><table class="rows"><thead><tr><th>Sintaxă</th><th>Ce face</th><th>Exemplu</th><th>Rezultat</th></tr></thead><tbody>
+<tr><td class="syn" data-l="Sintaxă"><code>(car l)</code></td><td data-l="Ce face">primul element</td><td data-l="Exemplu"><code>(car &#x27;(a b c))</code></td><td class="res" data-l="Rezultat"><code>A</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(cdr l)</code></td><td data-l="Ce face">lista fără primul element</td><td data-l="Exemplu"><code>(cdr &#x27;(a b c))</code></td><td class="res" data-l="Rezultat"><code>(B C)</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(car nil)  (cdr nil)</code></td><td data-l="Ce face">pe lista vidă dau NIL (nu eroare)</td><td data-l="Exemplu"><code>(cdr nil)</code></td><td class="res" data-l="Rezultat"><code>NIL</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(cadr l)</code></td><td data-l="Ce face">= (car (cdr l)): al doilea element</td><td data-l="Exemplu"><code>(cadr &#x27;(a b c))</code></td><td class="res" data-l="Rezultat"><code>B</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(caddr l)</code></td><td data-l="Ce face">al treilea element</td><td data-l="Exemplu"><code>(caddr &#x27;(a b c))</code></td><td class="res" data-l="Rezultat"><code>C</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(cddr l)</code></td><td data-l="Ce face">lista fără primele două</td><td data-l="Exemplu"><code>(cddr &#x27;(a b c))</code></td><td class="res" data-l="Rezultat"><code>(C)</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(caar l)</code></td><td data-l="Ce face">= (car (car l))</td><td data-l="Exemplu"><code>(caar &#x27;((1 2) 3))</code></td><td class="res" data-l="Rezultat"><code>1</code></td></tr>
+</tbody></table></div>
+<p class="note">Literele dintre c și r se aplică de la DREAPTA la stânga: cadr = întâi d, apoi a.</p>
+</section>
+<section><h2 id="constr">6. Construcție: CONS, LIST, APPEND, LENGTH <small>(C8 p1-2, S5 p2)</small><a class="top" href="#cuprins">↑ cuprins</a></h2>
+<div class="tbl"><table class="rows"><thead><tr><th>Sintaxă</th><th>Ce face</th><th>Exemplu</th><th>Rezultat</th></tr></thead><tbody>
+<tr><td class="syn" data-l="Sintaxă"><code>(cons e l)</code></td><td data-l="Ce face">pune e în fața listei l (o singură celulă)</td><td data-l="Exemplu"><code>(cons &#x27;a &#x27;(b c))</code></td><td class="res" data-l="Rezultat"><code>(A B C)</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"></td><td data-l="Ce face">e poate fi o listă</td><td data-l="Exemplu"><code>(cons &#x27;(a) &#x27;(b))</code></td><td class="res" data-l="Rezultat"><code>((A) B)</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"></td><td data-l="Ce face">l atom → pereche cu punct</td><td data-l="Exemplu"><code>(cons &#x27;a &#x27;b)</code></td><td class="res" data-l="Rezultat"><code>(A . B)</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(list e1 ... en)</code></td><td data-l="Ce face">listă cu exact elementele date</td><td data-l="Exemplu"><code>(list &#x27;a &#x27;(b) &#x27;c)</code></td><td class="res" data-l="Rezultat"><code>(A (B) C)</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(append l1 ... ln)</code></td><td data-l="Ce face">lipește listele (le copiază pe toate, mai puțin ultima)</td><td data-l="Exemplu"><code>(append &#x27;(a b) &#x27;(c) &#x27;(d e))</code></td><td class="res" data-l="Rezultat"><code>(A B C D E)</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"></td><td data-l="Ce face">primele argumente trebuie să fie liste</td><td data-l="Exemplu"><code>(append &#x27;a &#x27;(b))</code></td><td class="res" data-l="Rezultat"><code>EROARE</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(length l)</code></td><td data-l="Ce face">nr. de elemente la nivel superficial</td><td data-l="Exemplu"><code>(length &#x27;(a (b c) d))</code></td><td class="res" data-l="Rezultat"><code>3</code></td></tr>
+</tbody></table></div>
+</section>
+<section><h2 id="pred">7. Predicate <small>(C8 p2-3)</small><a class="top" href="#cuprins">↑ cuprins</a></h2>
+<div class="tbl"><table class="rows"><thead><tr><th>Sintaxă</th><th>Ce face</th><th>Exemplu</th><th>Rezultat</th></tr></thead><tbody>
+<tr><td class="syn" data-l="Sintaxă"><code>(atom x)</code></td><td data-l="Ce face">T dacă x nu e celulă cons</td><td data-l="Exemplu"><code>(atom &#x27;a)</code> <code>(atom &#x27;(a))</code></td><td class="res" data-l="Rezultat"><code>T</code> <code>NIL</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(listp x)</code></td><td data-l="Ce face">T dacă x e listă (inclusiv NIL)</td><td data-l="Exemplu"><code>(listp &#x27;(a))</code> <code>(listp 5)</code></td><td class="res" data-l="Rezultat"><code>T</code> <code>NIL</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(null x)</code></td><td data-l="Ce face">T dacă x este NIL</td><td data-l="Exemplu"><code>(null &#x27;())</code> <code>(null &#x27;(()))</code></td><td class="res" data-l="Rezultat"><code>T</code> <code>NIL</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(numberp x)</code></td><td data-l="Ce face">T dacă x e număr</td><td data-l="Exemplu"><code>(numberp 3)</code> <code>(numberp &#x27;a)</code></td><td class="res" data-l="Rezultat"><code>T</code> <code>NIL</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(equal x y)</code></td><td data-l="Ce face">egalitate structurală, pe orice</td><td data-l="Exemplu"><code>(equal &#x27;(1 (a)) &#x27;(1 (a)))</code></td><td class="res" data-l="Rezultat"><code>T</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>NIL</code></td><td data-l="Ce face">e și atom, și listă!</td><td data-l="Exemplu"><code>(atom nil)</code> <code>(listp nil)</code></td><td class="res" data-l="Rezultat"><code>T</code> <code>T</code></td></tr>
+</tbody></table></div>
+<p class="note">Fiindcă NIL e și atom, și listă, ordinea testelor în COND contează.</p>
+</section>
+<section><h2 id="arit">8. Aritmetice și relaționale <small>(C8 p3-4, S5 p3)</small><a class="top" href="#cuprins">↑ cuprins</a></h2>
+<div class="tbl"><table class="rows"><thead><tr><th>Sintaxă</th><th>Ce face</th><th>Exemplu</th><th>Rezultat</th></tr></thead><tbody>
+<tr><td class="syn" data-l="Sintaxă"><code>(+ a b ...)  (* ...)</code></td><td data-l="Ce face">sumă / produs, oricâte argumente</td><td data-l="Exemplu"><code>(+ 1 2 3)</code></td><td class="res" data-l="Rezultat"><code>6</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(- a b)</code></td><td data-l="Ce face">diferență</td><td data-l="Exemplu"><code>(- 10 4)</code></td><td class="res" data-l="Rezultat"><code>6</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(/ a b)</code></td><td data-l="Ce face">împărțire exactă: poate da fracție</td><td data-l="Exemplu"><code>(/ 6 3)</code> <code>(/ 7 2)</code></td><td class="res" data-l="Rezultat"><code>2</code> <code>7/2</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(mod a b)</code></td><td data-l="Ce face">restul împărțirii</td><td data-l="Exemplu"><code>(mod 7 2)</code></td><td class="res" data-l="Rezultat"><code>1</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(max ...)  (min ...)</code></td><td data-l="Ce face">maxim / minim, oricâte argumente</td><td data-l="Exemplu"><code>(min 4 1 3)</code></td><td class="res" data-l="Rezultat"><code>1</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>most-positive-double-float</code></td><td data-l="Ce face">cel mai mare real, folosit ca ∞</td><td data-l="Exemplu"><code>(min 5 most-positive-double-float)</code></td><td class="res" data-l="Rezultat"><code>5</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(= a b)</code></td><td data-l="Ce face">egalitate DOAR pe numere</td><td data-l="Exemplu"><code>(= 2 2.0)</code> <code>(= &#x27;a &#x27;a)</code></td><td class="res" data-l="Rezultat"><code>T</code> <code>EROARE</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(&lt; a b)  &gt; &lt;= &gt;= /=</code></td><td data-l="Ce face">comparații numerice</td><td data-l="Exemplu"><code>(&lt; 1 2 3)</code></td><td class="res" data-l="Rezultat"><code>T</code></td></tr>
+</tbody></table></div>
+</section>
+<section><h2 id="logic">9. Logice: NOT, AND, OR <small>(C8 p4)</small><a class="top" href="#cuprins">↑ cuprins</a></h2>
+<div class="tbl"><table class="rows"><thead><tr><th>Sintaxă</th><th>Ce face</th><th>Exemplu</th><th>Rezultat</th></tr></thead><tbody>
+<tr><td class="syn" data-l="Sintaxă"><code>(not x)</code></td><td data-l="Ce face">T dacă x e NIL, altfel NIL</td><td data-l="Exemplu"><code>(not nil)</code></td><td class="res" data-l="Rezultat"><code>T</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(and e1 ... en)</code></td><td data-l="Ce face">se oprește la primul NIL; altfel întoarce ultima valoare</td><td data-l="Exemplu"><code>(and 1 2 3)</code> <code>(and 1 nil 3)</code></td><td class="res" data-l="Rezultat"><code>3</code> <code>NIL</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(or e1 ... en)</code></td><td data-l="Ce face">întoarce prima valoare ≠ NIL</td><td data-l="Exemplu"><code>(or nil 5 6)</code></td><td class="res" data-l="Rezultat"><code>5</code></td></tr>
+</tbody></table></div>
+</section>
+<section><h2 id="cond">10. COND (ramificare) <small>(C8 p5, S5 p1)</small><a class="top" href="#cuprins">↑ cuprins</a></h2>
+<div class="tbl"><table class="rows"><thead><tr><th>Sintaxă</th><th>Ce face</th><th>Exemplu</th><th>Rezultat</th></tr></thead><tbody>
+<tr><td class="syn" data-l="Sintaxă"><code>(cond (c1 f...) ... (t f...))</code></td><td data-l="Ce face">testează condițiile în ordine; la prima ≠ NIL evaluează formele ei și întoarce ULTIMA</td><td data-l="Exemplu"><code>(cond ((&gt; 1 2) &#x27;x) ((&lt; 1 2) &#x27;y &#x27;z))</code></td><td class="res" data-l="Rezultat"><code>Z</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"></td><td data-l="Ce face">nicio condiție adevărată → NIL</td><td data-l="Exemplu"><code>(cond ((&gt; 1 2) &#x27;x))</code></td><td class="res" data-l="Rezultat"><code>NIL</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>t</code></td><td data-l="Ce face">ultima clauză = „altfel”</td><td data-l="Exemplu"><code>(cond ((null &#x27;(1)) &#x27;vida) (t &#x27;nevida))</code></td><td class="res" data-l="Rezultat"><code>NEVIDA</code></td></tr>
+</tbody></table></div>
+</section>
+<section><h2 id="defun">11. DEFUN (definirea funcțiilor) <small>(C8 p5-7, S5 p1)</small><a class="top" href="#cuprins">↑ cuprins</a></h2>
+<div class="tbl"><table class="rows"><thead><tr><th>Sintaxă</th><th>Ce face</th><th>Exemplu</th><th>Rezultat</th></tr></thead><tbody>
+<tr><td class="syn" data-l="Sintaxă"><code>(defun nume (p1 ... pn) f1 ... fk)</code></td><td data-l="Ce face">definește funcția; întoarce numele ei</td><td data-l="Exemplu"><code>(defun patrat (x) (* x x))</code></td><td class="res" data-l="Rezultat"><code>PATRAT</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>(nume a1 ... an)</code></td><td data-l="Ce face">apel: întoarce valoarea ULTIMEI forme din corp</td><td data-l="Exemplu"><code>(patrat 4)</code></td><td class="res" data-l="Rezultat"><code>16</code></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>parametri</code></td><td data-l="Ce face">legați la apel, restaurați la ieșire (sunt locali)</td><td data-l="Exemplu"></td><td class="res" data-l="Rezultat"></td></tr>
+<tr><td class="syn" data-l="Sintaxă"><code>redefinire</code></td><td data-l="Ce face">ultima definiție câștigă, chiar și cu altă aritate; nu-ți numi funcțiile list, append, min...</td><td data-l="Exemplu"></td><td class="res" data-l="Rezultat"></td></tr>
+</tbody></table></div>
+</section>
+<section><h2 id="model">12. Model matematic → cod <small>(S5 p1-4)</small><a class="top" href="#cuprins">↑ cuprins</a></h2>
+<div class="tbl"><table class="rows"><thead><tr><th>În modelul matematic</th><th>În LISP</th></tr></thead><tbody>
+<tr><td data-l="Model">n = 0  (lista vidă)</td><td class="syn" data-l="LISP"><code>(null l)</code></td></tr>
+<tr><td data-l="Model">l1</td><td class="syn" data-l="LISP"><code>(car l)</code></td></tr>
+<tr><td data-l="Model">l2 ... ln</td><td class="syn" data-l="LISP"><code>(cdr l)</code></td></tr>
+<tr><td data-l="Model">l2</td><td class="syn" data-l="LISP"><code>(cadr l)</code></td></tr>
+<tr><td data-l="Model">e ∪ L   (adăugare la început)</td><td class="syn" data-l="LISP"><code>(cons e L)</code></td></tr>
+<tr><td data-l="Model">l1 e listă</td><td class="syn" data-l="LISP"><code>(listp (car l))</code></td></tr>
+<tr><td data-l="Model">l1 e număr</td><td class="syn" data-l="LISP"><code>(numberp (car l))</code></td></tr>
+<tr><td data-l="Model">l1 e atom</td><td class="syn" data-l="LISP"><code>(atom (car l))</code></td></tr>
+<tr><td data-l="Model">l1 = e</td><td class="syn" data-l="LISP"><code>(equal (car l) e)</code></td></tr>
+<tr><td data-l="Model">altfel</td><td class="syn" data-l="LISP"><code>t</code></td></tr>
+<tr><td data-l="Model">f(l2 ... ln)</td><td class="syn" data-l="LISP"><code>(f (cdr l))</code></td></tr>
+</tbody></table></div><h3>Exemplu: fiecare ramură din model devine o clauză în COND</h3>
+<pre>lungime(l1...ln) = 0,                    n = 0
+                 = 1 + lungime(l2...ln), altfel
+
+(defun lungime (l)
+  (cond
+    ((null l) 0)                     ; n = 0
+    (t (+ 1 (lungime (cdr l))))))    ; altfel</pre></section>
+<section><h2 id="scheme">13. Scheme recursive<a class="top" href="#cuprins">↑ cuprins</a></h2>
+<h3>Nivel superficial <span class="src">(C7 p8)</span></h3><pre>(defun f (l)
+  (cond
+    ((null l) &lt;caz de bază&gt;)
+    (&lt;condiție pe (car l)&gt; &lt;combină (car l) cu (f (cdr l))&gt;)
+    (t (f (cdr l)))))</pre>
+<h3>La orice nivel (intri și în subliste) <span class="src">(C8 p7-8, S5 p2)</span></h3><pre>(defun f (l)
+  (cond
+    ((null l) &lt;caz de bază&gt;)
+    ((listp (car l)) &lt;combină (f (car l)) cu (f (cdr l))&gt;)
+    (&lt;condiție pe atomul (car l)&gt; ...)
+    (t ...)))</pre>
+<h3>Variabilă colectoare + funcție principală <span class="src">(C8 p9-10)</span></h3><pre>(defun invers_aux (l col)
+  (cond
+    ((null l) col)
+    (t (invers_aux (cdr l) (cons (car l) col)))))
+
+(defun invers (l) (invers_aux l nil))   ; primul apel
+; (invers &#x27;(1 2 3)) -&gt; (3 2 1)</pre>
+</section>
+<section><h2 id="complex">14. Complexitate (număr de CONS-uri) <small>(C8 p9-10)</small><a class="top" href="#cuprins">↑ cuprins</a></h2>
+<div class="tbl"><table class="rows"><thead><tr><th>Operație</th><th>Cost</th></tr></thead><tbody>
+<tr><td data-l="Operație"><code>(cons e l)</code></td><td data-l="Cost">Θ(1): o singură celulă nouă</td></tr>
+<tr><td data-l="Operație"><code>(append l1 l2)</code></td><td data-l="Cost">Θ(lungimea lui l1): copiază l1</td></tr>
+<tr><td data-l="Operație">colectoare + cons în față</td><td data-l="Cost">Θ(n) pe toată lista</td></tr>
+<tr><td data-l="Operație">append la sfârșit, la fiecare pas</td><td data-l="Cost">Θ(n²): 1 + 2 + ... + n copieri</td></tr>
+</tbody></table></div></section>
+<section><h2 id="capcane">15. Capcane<a class="top" href="#cuprins">↑ cuprins</a></h2>
+<ul class="trap"><li>Fără &#x27; în fața unei liste de date → eroare „not a function name”.</li><li>() = NIL, dar (()) = (NIL), o listă cu un element.</li><li>NIL e și atom, și listă: (listp (car l)) e T și când (car l) e NIL.</li><li>0 e ADEVĂRAT în LISP. Doar NIL e fals.</li><li>= doar pe numere; pentru simboluri și liste folosește equal.</li><li>(/ 7 2) dă 7/2, nu 3. Pentru rest: mod.</li><li>COND întoarce ultima formă din clauza aleasă; dacă nu alege nimic, NIL.</li><li>COND fără clauza t poate întoarce NIL pe neașteptate (de ex. min cu NIL → eroare).</li><li>car/cdr pe NIL dau NIL, nu eroare: o recursie greșită poate „merge” tăcut.</li><li>Minimul (sau numărarea) se calculează pe lista ORIGINALĂ, nu pe restul care se micșorează.</li><li>append pe colectoare la fiecare pas → Θ(n²).</li></ul></section>
+</main>
