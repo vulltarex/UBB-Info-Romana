@@ -1,15 +1,18 @@
 package repository.factory;
 
 import config.ConfigurationException;
+import domain.CererePrietenie;
 import domain.Friendship;
 import domain.User;
 import domain.validator.Validator;
 import repository.FriendshipFileRepository;
 import repository.FriendshipInMemoryRepository;
 import repository.FriendshipRepository;
+import repository.Repository;
 import repository.UserFileRepository;
 import repository.UserInMemoryRepository;
 import repository.UserRepository;
+import repository.db.CererePrietenieDbRepository;
 import repository.db.FriendshipDbRepository;
 import repository.db.UserDbRepository;
 import repository.validator.FriendshipRepositoryValidator;
@@ -37,6 +40,7 @@ public class RepositoryFactory {
                     validator, required("db.url"), required("db.user"), required("db.password")));
     private UserRepository userRepo;
     private FriendshipRepository friendshipRepo;
+    private Repository<Long, CererePrietenie> requestRepo;
 
     /**
      * Creates a RepositoryFactory instance.
@@ -120,5 +124,23 @@ public class RepositoryFactory {
         Validator<Friendship> referenceValidator = new FriendshipRepositoryValidator(validator, userRepo);
         friendshipRepo = friendshipBuilders.get(type).apply(referenceValidator);
         return friendshipRepo;
+    }
+
+    /**
+     * Creates and caches the friend requests repository. Friend requests are stored only in the database.
+     * @param validator the friend request validation strategy used on first creation
+     * @return the friend requests repository
+     * @throws IllegalArgumentException if the validator is null
+     * @throws ConfigurationException if repository.type is not DATABASE
+     */
+    public Repository<Long, CererePrietenie> createFriendRequestRepository(Validator<CererePrietenie> validator) {
+        if (validator == null) throw new IllegalArgumentException("Validatorul nu poate fi null!");
+        if (type != RepositoryType.DATABASE) {
+            throw new ConfigurationException("Cererile de prietenie necesita repository.type=DATABASE!");
+        }
+        if (requestRepo == null) {
+            requestRepo = new CererePrietenieDbRepository(validator, required("db.url"), required("db.user"), required("db.password"));
+        }
+        return requestRepo;
     }
 }

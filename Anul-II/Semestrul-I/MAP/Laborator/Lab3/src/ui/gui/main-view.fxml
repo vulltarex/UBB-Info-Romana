@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="ui.gui.MainController"
+            prefWidth="1000" prefHeight="560">
+    <padding><Insets top="16" right="16" bottom="16" left="16"/></padding>
+
+    <!-- left: users, paged, with CRUD -->
+    <left>
+        <VBox spacing="10" prefWidth="430">
+            <padding><Insets right="16"/></padding>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Utilizatori" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="+ Adauga" onAction="#onAddUser"/>
+                <Button fx:id="editButton" text="Modifica" onAction="#onEditUser"/>
+                <Button fx:id="deleteButton" text="Sterge" onAction="#onDeleteUser"/>
+            </HBox>
+            <TableView fx:id="usersTable" VBox.vgrow="ALWAYS">
+                <placeholder><Label text="Nu exista utilizatori"/></placeholder>
+                <columns>
+                    <TableColumn fx:id="userIdColumn" text="ID" sortable="false" prefWidth="60"/>
+                    <TableColumn fx:id="firstNameColumn" text="Prenume" sortable="false" prefWidth="170"/>
+                    <TableColumn fx:id="lastNameColumn" text="Nume" sortable="false" prefWidth="170"/>
+                </columns>
+            </TableView>
+            <HBox spacing="10" alignment="CENTER">
+                <Button fx:id="usersPreviousButton" text="‹ Inapoi" onAction="#onUsersPrevious"/>
+                <Label fx:id="usersPageLabel"/>
+                <Button fx:id="usersNextButton" text="Inainte ›" onAction="#onUsersNext"/>
+            </HBox>
+        </VBox>
+    </left>
+
+    <!-- center: the current user's friends and friend requests -->
+    <center>
+        <VBox spacing="10">
+            <Label fx:id="currentUserLabel" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+
+            <Label text="Prieteni"/>
+            <TableView fx:id="friendsTable" prefHeight="130">
+                <placeholder><Label text="Niciun prieten"/></placeholder>
+                <columns>
+                    <TableColumn fx:id="friendIdColumn" text="ID" sortable="false" prefWidth="60"/>
+                    <TableColumn fx:id="friendNameColumn" text="Nume" sortable="false" prefWidth="300"/>
+                </columns>
+            </TableView>
+            <HBox spacing="10" alignment="CENTER">
+                <Button fx:id="friendsPreviousButton" text="‹ Inapoi" onAction="#onFriendsPrevious"/>
+                <Label fx:id="friendsPageLabel"/>
+                <Button fx:id="friendsNextButton" text="Inainte ›" onAction="#onFriendsNext"/>
+            </HBox>
+
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Cereri primite"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="acceptButton" text="Accepta" onAction="#onAccept"/>
+                <Button fx:id="rejectButton" text="Respinge" onAction="#onReject"/>
+            </HBox>
+            <TableView fx:id="requestsTable" VBox.vgrow="ALWAYS">
+                <placeholder><Label text="Nicio cerere primita"/></placeholder>
+                <columns>
+                    <TableColumn fx:id="requestFromColumn" text="De la" sortable="false" prefWidth="200"/>
+                    <TableColumn fx:id="requestStatusColumn" text="Status" sortable="false" prefWidth="100"/>
+                    <TableColumn fx:id="requestDateColumn" text="Data" sortable="false" prefWidth="140"/>
+                </columns>
+            </TableView>
+
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Trimite cerere catre:"/>
+                <ComboBox fx:id="recipientBox" prefWidth="240" promptText="alege utilizatorul"/>
+                <Button fx:id="sendButton" text="Trimite" onAction="#onSendRequest"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

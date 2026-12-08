@@ -10,15 +10,22 @@ import util.paging.Page;
 import util.paging.Pageable;
 
 import util.Streams;
+import util.events.ChangeEventType;
+import util.events.EntityChangeEvent;
+import util.observer.Observable;
+import util.observer.Observer;
+
+import java.util.ArrayList;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-/** User operations; storage generates identifiers. */
-public class UserServiceImpl implements Service<User> {
+/** User operations; storage generates identifiers. Observers are notified after add, update and delete. */
+public class UserServiceImpl implements Service<User>, Observable<EntityChangeEvent> {
     private final UserRepository userRepo;
     private final FriendshipRepository friendshipRepo;
+    private final List<Observer<EntityChangeEvent>> observers = new ArrayList<>();
 
     /**
      * Creates a UserService instance.
@@ -48,6 +55,7 @@ public class UserServiceImpl implements Service<User> {
         if (userRepo.save(user) != null) {
             throw new ServiceException("Utilizatorul exista deja!");
         }
+        notifyObservers(new EntityChangeEvent(ChangeEventType.ADD, user));
         return user;
     }
 
@@ -59,13 +67,14 @@ public class UserServiceImpl implements Service<User> {
      * @throws repository.RepositoryException if persistence fails
      */
     public void deleteUser(Long id) {
-        findOne(id);
+        User deleted = findOne(id);
         List<Tuple<Long, Long>> ids = Streams.stream(friendshipRepo.findAll())
                 .filter(friendship -> friendship.involves(id))
                 .map(Friendship::getID)
                 .collect(Collectors.toList());
         ids.forEach(friendshipRepo::delete);
         userRepo.delete(id);
+        notifyObservers(new EntityChangeEvent(ChangeEventType.DELETE, deleted));
     }
 
     /**
@@ -80,6 +89,7 @@ public class UserServiceImpl implements Service<User> {
         if (entity == null) throw new IllegalArgumentException("Utilizatorul nu poate fi null!");
         findOne(entity.getID());
         if (userRepo.update(entity) != null) throw new ServiceException("Utilizatorul nu exista!");
+        notifyObservers(new EntityChangeEvent(ChangeEventType.UPDATE, entity));
     }
 
     /**
@@ -129,5 +139,23 @@ public class UserServiceImpl implements Service<User> {
         @SuppressWarnings("unchecked")
         PagingRepository<Long, User> pagingRepo = (PagingRepository<Long, User>) userRepo;
         return pagingRepo.findAllOnPage(new Pageable(pageNumber, pageSize));
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void addObserver(Observer<EntityChangeEvent> observer) {
+        observers.add(observer);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void removeObserver(Observer<EntityChangeEvent> observer) {
+        observers.remove(observer);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void notifyObservers(EntityChangeEvent event) {
+        observers.forEach(observer -> observer.update(event));
     }
 }

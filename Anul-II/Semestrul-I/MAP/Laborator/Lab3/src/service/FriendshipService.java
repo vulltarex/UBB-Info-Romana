@@ -6,18 +6,24 @@ import repository.FriendshipPagingRepository;
 import repository.FriendshipRepository;
 import repository.UserRepository;
 import util.Streams;
+import util.events.ChangeEventType;
+import util.events.EntityChangeEvent;
+import util.observer.Observable;
+import util.observer.Observer;
 import util.paging.Page;
 import util.paging.Pageable;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-/** Friendship operations using canonical composite IDs. */
-public class FriendshipService implements Service<Friendship> {
+/** Friendship operations using canonical composite IDs. Observers are notified after add and delete. */
+public class FriendshipService implements Service<Friendship>, Observable<EntityChangeEvent> {
     private final UserRepository userRepo;
     private final FriendshipRepository friendshipRepo;
+    private final List<Observer<EntityChangeEvent>> observers = new ArrayList<>();
 
     /**
      * Creates a FriendshipService instance.
@@ -44,6 +50,7 @@ public class FriendshipService implements Service<Friendship> {
         findUser(secondId);
         Friendship friendship = new Friendship(firstId, secondId, LocalDateTime.now());
         if (friendshipRepo.save(friendship) != null) throw new ServiceException("Prietenia exista deja!");
+        notifyObservers(new EntityChangeEvent(ChangeEventType.ADD, friendship));
     }
 
     /**
@@ -58,9 +65,11 @@ public class FriendshipService implements Service<Friendship> {
     public void deleteFriendship(Long firstId, Long secondId) {
         findUser(firstId);
         findUser(secondId);
-        if (friendshipRepo.delete(Friendship.createID(firstId, secondId)) == null) {
+        Friendship deleted = friendshipRepo.delete(Friendship.createID(firstId, secondId));
+        if (deleted == null) {
             throw new ServiceException("Prietenia nu exista!");
         }
+        notifyObservers(new EntityChangeEvent(ChangeEventType.DELETE, deleted));
     }
 
     /**
@@ -121,5 +130,23 @@ public class FriendshipService implements Service<Friendship> {
     @Override
     public Iterable<Friendship> findAll() {
         return friendshipRepo.findAll();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void addObserver(Observer<EntityChangeEvent> observer) {
+        observers.add(observer);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void removeObserver(Observer<EntityChangeEvent> observer) {
+        observers.remove(observer);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public void notifyObservers(EntityChangeEvent event) {
+        observers.forEach(observer -> observer.update(event));
     }
 }
